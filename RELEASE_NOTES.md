@@ -11,6 +11,7 @@ What changed:
 - Hover detection now uses cached DPI and a cheap screen-position rejection before any transform or layout query is made.
 - Restored the dark acrylic blur on the tray menu and installer with the same safe, guarded composition calls. Removed the unused key-generation helper, unused theme resources and throwaway keyword array allocations from the status refresh path.
 - Simplified the expanded WEATHER card: a quiet translucent panel with just the icon, temperature and condition. The temperature and condition now stay fully inside the panel instead of clipping at its edge, and the card does not overlap the player or dropshelf.
+- Hover expansion is now deliberate: the capsule expands only after the pointer rests on it, ignores a pointer passing through, and stays collapsed after a click until the pointer leaves and comes back, so clicks on other windows at the top still pass through.
 - Added more breathing room between the weather card and the waveform/progress panel.
 - Seeking in a video or track no longer resets the progress bar and position: transient zero timestamps from the media session are ignored while playback continues, while a real seek is applied immediately.
 - Moved the small level meter out of the weather row and next to the source label, where the music status belongs.

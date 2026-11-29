@@ -41,6 +41,9 @@ public partial class MainWindow : Window
     private const uint SwpFramechanged = 0x0020;
     private const uint EventSystemForeground = 0x0003;
     private const uint WineventSkipHooksame = 0x0008;
+    private const int HoverDwellMs = 320;
+    private const int HoverMotionTolerance = 10;
+    private const int ClickCooldownMs = 700;
 
     private readonly MainViewModel _viewModel = new();
     private readonly DispatcherTimer _hoverTimer;
@@ -80,6 +83,9 @@ public partial class MainWindow : Window
     private bool _hoverInside;
     private bool _hiddenByGame;
     private bool _manuallyHidden;
+    private DateTime _hoverDwellStart;
+    private DateTime _lastPointerPress;
+    private NativePoint _hoverAnchor;
 
     private ShelfItem? _dragCandidate;
     private Point _dragOrigin;
@@ -103,8 +109,8 @@ public partial class MainWindow : Window
         };
         UpdateManager.FadeOutRequested += OnFadeOutRequested;
 
-        _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) };
-        _hoverTimer.Tick += (_, _) => { _hoverTimer.Stop(); Expand(); };
+        _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+        _hoverTimer.Tick += OnHoverDwellTick;
 
         _hoverWatchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
         _hoverWatchTimer.Tick += OnHoverWatchTick;
@@ -299,6 +305,13 @@ public partial class MainWindow : Window
     {
         if (!IsVisible || _hiddenByGame || _manuallyHidden || _dragActive || _draggingOut) return;
 
+        if (PointerButtonDown())
+        {
+            _lastPointerPress = DateTime.UtcNow;
+            _suppressAutoExpand = true;
+            _hoverTimer.Stop();
+        }
+
         bool inside = IsCursorInsidePill();
         if (inside != _hoverInside)
         {
@@ -339,7 +352,60 @@ public partial class MainWindow : Window
         _dragLeaveTimer.Stop();
         _collapseTimer.Stop();
         _suppressAutoExpand = false;
+        _hoverDwellStart = DateTime.UtcNow;
+        if (GetCursorPos(out NativePoint point)) _hoverAnchor = point;
         if (_viewModel.AutoExpand && !_expanded && !_hiddenByGame) _hoverTimer.Start();
+    }
+
+    private void OnHoverDwellTick(object? sender, EventArgs e)
+    {
+        if (!_hoverInside || !IsVisible || _hiddenByGame || _manuallyHidden || _expanded ||
+            _dragActive || _draggingOut || _suppressAutoExpand || !_viewModel.AutoExpand)
+        {
+            _hoverTimer.Stop();
+            return;
+        }
+
+        if (PointerButtonDown())
+        {
+            _lastPointerPress = DateTime.UtcNow;
+            _suppressAutoExpand = true;
+            _hoverTimer.Stop();
+            return;
+        }
+
+        DateTime now = DateTime.UtcNow;
+        if (now - _lastPointerPress < TimeSpan.FromMilliseconds(ClickCooldownMs))
+        {
+            _hoverDwellStart = now;
+            if (GetCursorPos(out NativePoint point)) _hoverAnchor = point;
+            return;
+        }
+
+        if (GetCursorPos(out NativePoint cursor))
+        {
+            if (Math.Abs(cursor.X - _hoverAnchor.X) > HoverMotionTolerance ||
+                Math.Abs(cursor.Y - _hoverAnchor.Y) > HoverMotionTolerance)
+            {
+                _hoverAnchor = cursor;
+                _hoverDwellStart = now;
+                return;
+            }
+        }
+
+        if (now - _hoverDwellStart >= TimeSpan.FromMilliseconds(HoverDwellMs))
+        {
+            _hoverTimer.Stop();
+            Expand();
+        }
+    }
+
+    private static bool PointerButtonDown()
+    {
+        short left = GetAsyncKeyState(0x01);
+        short right = GetAsyncKeyState(0x02);
+        return (left & 0x8000) != 0 || (left & 0x0001) != 0 ||
+               (right & 0x8000) != 0 || (right & 0x0001) != 0;
     }
 
     private void HandleHoverLeave()
@@ -709,6 +775,9 @@ public partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out NativePoint point);
+
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int virtualKey);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
     private static extern IntPtr GetWindowLong32(IntPtr hWnd, int index);
