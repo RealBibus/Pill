@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Pill.Installer.MainWindow"
+        Title="Pill Installer"
+        Width="420" Height="252"
+        SystemDecorations="None"
+        CanResize="False"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True">
+
+    <Border CornerRadius="14" Background="#38141418" BorderBrush="#2AFFFFFF"
+            BorderThickness="1" Padding="20,18,20,18">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+
+            <TextBlock Classes="header" Text="PILL INSTALLER" Margin="0,0,0,6" />
+            <TextBlock Grid.Row="1" Classes="title" Text="Install Pill on this PC" Margin="0,0,0,14" />
+
+            <Border Grid.Row="2" Background="#14FFFFFF" CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Classes="caption" Text="DESTINATION" Margin="0,0,0,3" />
+                    <TextBlock x:Name="PathText" Classes="body" />
+                    <TextBlock x:Name="VersionText" Classes="muted" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+
+            <ProgressBar Grid.Row="3" x:Name="Progress" Height="4" Minimum="0" Maximum="1" Value="0"
+                         Background="#33FFFFFF" BorderThickness="0"
+                         Foreground="{StaticResource InstallerAccent}" Margin="0,0,0,12" />
+
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,10">
+                <Button x:Name="InstallButton" Theme="{StaticResource InstallerButton}" Content="Install"
+                        Width="110" Margin="0,0,8,0" Click="InstallButton_Click" />
+                <Button x:Name="UninstallButton" Theme="{StaticResource InstallerButton}" Content="Uninstall"
+                        Width="110" Margin="0,0,8,0" Click="UninstallButton_Click" />
+                <Button x:Name="CancelButton" Theme="{StaticResource InstallerButton}" Content="Cancel"
+                        Width="110" Margin="0,0,8,0" Click="CancelButton_Click" IsVisible="False" />
+                <Button x:Name="CloseButton" Theme="{StaticResource InstallerButton}" Content="Close"
+                        Width="80" Click="CloseButton_Click" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="5" x:Name="StatusText" Classes="status" Text="Ready" />
+        </Grid>
+    </Border>
+</Window>

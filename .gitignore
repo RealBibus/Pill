@@ -407,3 +407,5 @@ secrets.json
 appsettings.local.json
 *.local.json
 updates/*.pfx
+updates/*.password.txt
+updates/pill-update.password.txt

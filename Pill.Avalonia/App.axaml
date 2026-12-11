@@ -1,0 +1,19 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Pill.Avalonia.Converters"
+             x:Class="Pill.Avalonia.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <conv:BoolConverter x:Key="Bool" />
+        <conv:LevelToHeightConverter x:Key="LevelToHeight" />
+        <conv:LevelToVisibilityConverter x:Key="LevelToVisibility" />
+        <conv:ColorToBrushConverter x:Key="ColorToBrush" />
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Pill/Resources/Theme.axaml" />
+    </Application.Styles>
+
+</Application>

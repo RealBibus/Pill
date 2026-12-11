@@ -1,0 +1,161 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Pill.Avalonia.Views.TrayMenuWindow"
+        Title="Pill"
+        Width="310"
+        SizeToContent="Height"
+        MaxHeight="620"
+        SystemDecorations="None"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True">
+
+    <Border x:Name="RootBorder"
+            CornerRadius="12"
+            Background="#38141418"
+            BorderBrush="#2AFFFFFF"
+            BorderThickness="1"
+            Padding="12,10,12,10">
+        <ScrollViewer MaxHeight="560" AllowAutoHide="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="AMBIENT" Classes="groupheader" />
+                <Border x:Name="AmbientCard" Background="{StaticResource CardBrush}" CornerRadius="8" Padding="10,6" Margin="0,0,0,7">
+                    <StackPanel>
+                        <Border x:Name="AmbientHit" Background="Transparent" Cursor="Hand"
+                                PointerPressed="AmbientHit_PointerPressed">
+                            <Grid Height="22">
+                                <TextBlock Text="Cover art color" Classes="subitem" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="AmbientValue" Text="Off" Classes="value" />
+                                    <TextBlock Text="›" FontSize="13" Margin="6,0,0,1" Foreground="#99FFFFFF"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Grid Margin="0,2,0,2" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Accent" Classes="subitem" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <Border Width="14" Height="14" CornerRadius="7" Margin="0,0,8,0"
+                                        Background="{Binding AccentBrush}" BorderBrush="#33000000" BorderThickness="1" />
+                                <TextBlock x:Name="AccentValue" Text="#5B8CFF" Classes="value" />
+                            </StackPanel>
+                        </Grid>
+                        <Button x:Name="ResetAccentButton" Theme="{StaticResource MenuButton}"
+                                Content="Reset accent" Margin="0,2,0,0" Click="ResetAccentButton_Click" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="WEATHER" Classes="groupheader" />
+                <Border x:Name="WeatherCard" Background="{StaticResource CardBrush}" CornerRadius="8" Padding="10,6" Margin="0,0,0,7">
+                    <StackPanel>
+                        <Grid Height="24" ColumnDefinitions="*,156">
+                            <TextBlock Text="City" Classes="subitem" />
+                            <TextBox x:Name="WeatherCityBox" Grid.Column="1" Classes="menu"
+                                     VerticalContentAlignment="Center" TextChanged="WeatherField_TextChanged" />
+                        </Grid>
+                        <Grid Height="24" Margin="0,4,0,0" ColumnDefinitions="*,156">
+                            <TextBlock Text="Country code" Classes="subitem" />
+                            <TextBox x:Name="WeatherCountryBox" Grid.Column="1" Classes="menu"
+                                     VerticalContentAlignment="Center" TextChanged="WeatherField_TextChanged" />
+                        </Grid>
+                        <Grid Height="22" Margin="0,4,0,0" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Device location" Classes="subitem" />
+                            <ToggleButton x:Name="DeviceLocationToggle" Grid.Column="1"
+                                          Theme="{StaticResource SwitchToggle}" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="24" Margin="0,4,0,0" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Units" Classes="subitem" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="CelsiusButton" Theme="{StaticResource MenuButton}" Tag="C"
+                                        Content="°C" Width="40" Padding="6,3" Click="UnitButton_Click" />
+                                <Button x:Name="FahrenheitButton" Theme="{StaticResource MenuButton}" Tag="F"
+                                        Content="°F" Width="40" Padding="6,3" Margin="4,0,0,0"
+                                        Click="UnitButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                        <Button x:Name="DetectLocationButton" Theme="{StaticResource MenuButton}"
+                                Content="Detect my location" Margin="0,5,0,0" Click="DetectLocationButton_Click" />
+                        <TextBlock Classes="warning" Margin="2,6,0,0"
+                                   Text="Pill needs to know where you are for the weather. It resolves your city by IP, or through the Windows location permission when Device location is on. If temperature stays --°C, allow Pill network access (and location access) in your system settings or firewall." />
+                        <Grid Height="18" Margin="0,3,0,0" ColumnDefinitions="*,Auto">
+                            <TextBlock x:Name="WeatherLocationText" Text="Detecting location" Classes="subitem"
+                                       FontSize="10" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                            <TextBlock x:Name="WeatherValueText" Grid.Column="1" Text="--°C" Classes="value"
+                                       FontSize="10.5" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="SYSTEM" Classes="groupheader" />
+                <Border x:Name="SystemCard" Background="{StaticResource CardBrush}" CornerRadius="8" Padding="10,6" Margin="0,0,0,7">
+                    <StackPanel>
+                        <Grid Height="22" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Start with system" Classes="subitem" />
+                            <ToggleButton x:Name="AutoStartToggle" Grid.Column="1"
+                                          Theme="{StaticResource SwitchToggle}" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="22" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Auto updates" Classes="subitem" />
+                            <ToggleButton x:Name="AutoUpdateToggle" Grid.Column="1"
+                                          Theme="{StaticResource SwitchToggle}" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="22" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Hide in fullscreen games" Classes="subitem" />
+                            <ToggleButton x:Name="HideInGamesToggle" Grid.Column="1"
+                                          Theme="{StaticResource SwitchToggle}" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="UPDATES" Classes="groupheader" />
+                <Border x:Name="UpdatesCard" Background="{StaticResource CardBrush}" CornerRadius="8" Padding="10,6" Margin="0,0,0,7">
+                    <StackPanel>
+                        <Grid Height="22" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Beta channel" Classes="subitem" />
+                            <ToggleButton x:Name="BetaToggle" Grid.Column="1"
+                                          Theme="{StaticResource SwitchToggle}" VerticalAlignment="Center" />
+                        </Grid>
+                        <Border x:Name="CheckUpdateHit" Background="Transparent" Cursor="Hand"
+                                PointerPressed="CheckUpdateHit_PointerPressed">
+                            <Grid Height="22" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Check for updates" Classes="subitem" />
+                                <TextBlock x:Name="UpdateStatusValue" Grid.Column="1" Text="Idle" Classes="value" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="UpdateCard" IsVisible="False"
+                                Background="#14FFFFFF" CornerRadius="6" Padding="8" Margin="0,5,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="UpdateVersionText" Foreground="#F2FFFFFF" FontSize="12.5"
+                                           FontWeight="SemiBold" />
+                                <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" Margin="0,4,0,6">
+                                    <TextBlock x:Name="UpdateNotesText" Foreground="#99FFFFFF" FontSize="11.5"
+                                               TextWrapping="Wrap" />
+                                </ScrollViewer>
+                                <ProgressBar x:Name="UpdateProgress" Height="4" Minimum="0" Maximum="1"
+                                             Background="#33FFFFFF" BorderThickness="0"
+                                             Foreground="{Binding AccentBrush}" Margin="0,0,0,6" />
+                                <Button x:Name="UpdateNowButton" Theme="{StaticResource MenuButton}"
+                                        Content="Update &amp; restart" Margin="0,0,0,2" Click="UpdateNowButton_Click" />
+                                <Button x:Name="DeferButton" Theme="{StaticResource MenuButton}"
+                                        Content="Install on shutdown" Click="DeferButton_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="ShowHideButton" Theme="{StaticResource MenuButton}" Content="Show / hide"
+                        Margin="0,0,0,2" Click="ShowHideButton_Click" />
+                <Button x:Name="ClearShelfButton" Theme="{StaticResource MenuButton}" Content="Clear shelf"
+                        Margin="0,0,0,2" Click="ClearShelfButton_Click" />
+                <Button x:Name="QuitButton" Theme="{StaticResource MenuButton}" Content="Quit"
+                        Click="QuitButton_Click" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</Window>
+
