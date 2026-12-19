@@ -41,7 +41,7 @@ done
 
 chmod +x "$APPDIR/$APP_NAME" 2>/dev/null || true
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 if [[ -f "$VERSION_FILE" ]]; then
   read -r VERSION < "$VERSION_FILE"
 fi

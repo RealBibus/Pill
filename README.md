@@ -46,6 +46,11 @@ Pill.Installer.exe
 Pill.exe --install
 ```
 
+For a single-file distribution, use `Pill.Installer-1.0.1-win-x64.exe`. It is a
+self-contained executable with the app payload embedded, so no adjacent DLLs or
+ZIP are needed to install. The installer itself does not require .NET; Pill
+still requires .NET 10 at runtime.
+
 Silent mode:
 
 ```powershell
@@ -60,8 +65,8 @@ The installer copies the app to `%LOCALAPPDATA%\Pill\app`, creates a Start menu 
 Unpack the release and run the bundled installer:
 
 ```bash
-tar -xzf Pill-1.0.3-beta-linux-x64.tar.gz
-cd Pill-1.0.3-beta-linux-x64
+tar -xzf Pill-1.0.1-beta-linux-x64.tar.gz
+cd Pill-1.0.1-beta-linux-x64
 ./install.sh
 ```
 
@@ -148,14 +153,17 @@ reference and for the hand-written Windows installer, but new work goes into
 Release payload and signed manifest:
 
 ```powershell
-.\publish.ps1 -Version 1.0.3 -Channel beta -RolloutPercent 100 -Runtime win-x64 -PfxPath .\updates\pill-update.pfx -PfxPassword "<password>"
-.\publish.ps1 -Version 1.0.3 -Channel beta -RolloutPercent 100 -Runtime linux-x64 -PfxPath .\updates\pill-update.pfx -PfxPassword "<password>"
+.\publish.ps1 -Version 1.0.1 -Channel beta -RolloutPercent 100 -Runtime win-x64 -PfxPath .\updates\pill-update.pfx -PfxPassword "<password>"
+.\publish.ps1 -Version 1.0.1 -Channel beta -RolloutPercent 100 -Runtime linux-x64 -PfxPath .\updates\pill-update.pfx -PfxPassword "<password>"
+
+# One self-contained Windows installer with embedded app payload:
+.\publish.ps1 -Version 1.0.1 -Channel beta -RolloutPercent 100 -Runtime win-x64 -SingleFile -PfxPath .\updates\pill-update.pfx -PfxPassword "<password>"
 ```
 
 The same release can be produced on a Linux host without PowerShell:
 
 ```bash
-./publish-linux.sh --version 1.0.3 --channel beta --rollout 100
+./publish-linux.sh --version 1.0.1 --channel beta --rollout 100
 ```
 
 The PFX file is private. Do not publish it. Release notes are read from [RELEASE_NOTES.md](RELEASE_NOTES.md).

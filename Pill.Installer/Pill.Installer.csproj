@@ -8,7 +8,7 @@
     <AssemblyName>Pill.Installer</AssemblyName>
     <RootNamespace>Pill.Installer</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <Version>1.0.3</Version>
+    <Version>1.0.1</Version>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <Authors>RealBibus</Authors>
@@ -20,6 +20,12 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PayloadArchive)' != ''">
+    <EmbeddedResource Include="$(PayloadArchive)">
+      <LogicalName>Pill.Payload.zip</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

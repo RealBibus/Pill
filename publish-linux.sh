@@ -2,11 +2,11 @@
 # Publishes a Linux build of Pill with the same signed OTA manifest format
 # the Windows release uses, so the in-app updater works on Linux too.
 #
-#   ./publish-linux.sh --version 1.0.3 --channel beta --rollout 100
+#   ./publish-linux.sh --version 1.0.1 --channel beta --rollout 100
 #
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 CHANNEL="beta"
 ROLLOUT=100
 RUNTIME="linux-x64"

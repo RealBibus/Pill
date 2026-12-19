@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
@@ -11,6 +12,7 @@ namespace Pill.Installer;
 public static class Installer
 {
     private const string AppName = "Pill";
+    private const string PayloadResourceName = "Pill.Payload.zip";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string StartupApprovedPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Pill";
@@ -42,24 +44,27 @@ public static class Installer
         Directory.CreateDirectory(AppDirectory);
         StopRunningApp();
 
-        if (!PathsEqual(SourceDirectory, AppDirectory))
+        if (!ExtractEmbeddedPayload(AppDirectory, progress))
         {
-            string[] files = Directory.GetFiles(SourceDirectory, "*", SearchOption.AllDirectories)
-                .Where(IncludeFile)
-                .ToArray();
-
-            for (int i = 0; i < files.Length; i++)
+            if (!PathsEqual(SourceDirectory, AppDirectory))
             {
-                string relative = Path.GetRelativePath(SourceDirectory, files[i]);
-                string destination = Path.Combine(AppDirectory, relative);
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                File.Copy(files[i], destination, true);
-                progress?.Report((double)(i + 1) / Math.Max(1, files.Length));
+                string[] files = Directory.GetFiles(SourceDirectory, "*", SearchOption.AllDirectories)
+                    .Where(IncludeFile)
+                    .ToArray();
+
+                for (int i = 0; i < files.Length; i++)
+                {
+                    string relative = Path.GetRelativePath(SourceDirectory, files[i]);
+                    string destination = Path.Combine(AppDirectory, relative);
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                    File.Copy(files[i], destination, true);
+                    progress?.Report((double)(i + 1) / Math.Max(1, files.Length));
+                }
             }
-        }
-        else
-        {
-            progress?.Report(1);
+            else
+            {
+                progress?.Report(1);
+            }
         }
 
         WriteCurrent();
@@ -104,6 +109,39 @@ public static class Installer
             UseShellExecute = false,
             CreateNoWindow = true
         });
+    }
+
+    private static bool ExtractEmbeddedPayload(string destinationDirectory, IProgress<double>? progress)
+    {
+        using Stream? resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(PayloadResourceName);
+        if (resource is null) return false;
+
+        string root = Path.GetFullPath(destinationDirectory);
+        Directory.CreateDirectory(root);
+        string rootWithSeparator = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+
+        using var archive = new ZipArchive(resource, ZipArchiveMode.Read);
+        ZipArchiveEntry[] entries = archive.Entries
+            .Where(entry => !string.IsNullOrEmpty(entry.Name))
+            .ToArray();
+
+        for (int i = 0; i < entries.Length; i++)
+        {
+            ZipArchiveEntry entry = entries[i];
+            string relative = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
+            string destination = Path.GetFullPath(Path.Combine(root, relative));
+            if (!destination.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The payload archive contains an invalid path.");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            entry.ExtractToFile(destination, true);
+            progress?.Report((double)(i + 1) / Math.Max(1, entries.Length));
+        }
+
+        if (!File.Exists(Path.Combine(root, "Pill.exe")))
+            throw new InvalidDataException("The payload archive does not contain Pill.exe.");
+        return true;
     }
 
     private static bool IncludeFile(string path)
@@ -179,7 +217,9 @@ public static class Installer
     {
         string text = version.Trim().TrimStart('v', 'V');
         int cut = text.IndexOfAny(new[] { '-', '+' });
-        return cut > 0 ? text.Substring(0, cut) : text;
+        if (cut > 0) text = text.Substring(0, cut);
+        string[] parts = text.Split('.');
+        return parts.Length > 3 ? string.Join(".", parts.Take(3)) : text;
     }
 
     private static void CreateShortcut()
@@ -225,12 +265,12 @@ public static class Installer
         try
         {
             using RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallKeyPath)!;
-            string uninstaller = Path.Combine(AppDirectory, "Pill.Installer.exe");
+            string executable = Path.Combine(AppDirectory, "Pill.exe");
             key.SetValue("DisplayName", AppName);
             key.SetValue("DisplayVersion", Version);
             key.SetValue("Publisher", "RealBibus");
             key.SetValue("InstallLocation", AppDirectory);
-            key.SetValue("UninstallString", "\"" + uninstaller + "\" --uninstall");
+            key.SetValue("UninstallString", "\"" + executable + "\" --uninstall");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
             key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
         }
