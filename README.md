@@ -174,4 +174,10 @@ The PFX file is private. Do not publish it. Release notes are read from [RELEASE
 
 ---
 
+## License
+
+Licensed under the [RealBibus Source-Available License 1.0](LICENSE). Non-commercial use requires attribution to RealBibus. Commercial use requires prior written agreement and a revenue share of 2–5%.
+
+---
+
 Supported - active development, monthly updates
