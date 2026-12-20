@@ -1,5 +1,9 @@
 # Pill
 
+[![GitHub](https://img.shields.io/badge/GitHub-RealBibus%2FPill-181717?logo=github)](https://github.com/RealBibus/Pill)
+[![Supported](https://img.shields.io/badge/Supported-active%20development-brightgreen)](https://github.com/RealBibus/Pill)
+[![.NET 10 / Avalonia](https://img.shields.io/badge/.NET%2010%20%2F%20Avalonia-512BD4?logo=dotnet&logoColor=white)](https://avaloniaui.net)
+
 Pill is a topmost media capsule for Windows and Linux. The UI is rendered with
 [Avalonia](https://avaloniaui.net), so the same build runs on both systems.
 
@@ -167,3 +171,7 @@ The same release can be produced on a Linux host without PowerShell:
 ```
 
 The PFX file is private. Do not publish it. Release notes are read from [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+---
+
+Supported - active development, monthly updates
